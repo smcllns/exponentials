@@ -1,0 +1,691 @@
+{
+  "metadata": {
+    "title": "Price-Performance of Computation, 1939-2023",
+    "y_axis": "Computations per second per constant 2024 USD",
+    "x_axis": "Year",
+    "deflation_target_year": 2024,
+    "deflation_target_year_rule": "Most recent complete calendar year of BLS CPI-U data at build time. Re-running the script in a later year automatically rolls forward.",
+    "deflator": "BLS CPI-U (annual mean), base 1982-84=100; 2024 annual mean used as target (313.689)",
+    "modern_metric": "Peak FP32 (single precision) FLOPS",
+    "historical_metric": "MIPS (instructions per second; \u00d71e6 to get ops/sec)",
+    "envelope_rule": "cumulative max ('best achieved' frontier)",
+    "primary_sources": [
+      {
+        "name": "Magee et al. 2016, Quantitative empirical trends in technical performance",
+        "doi": "10.1016/j.techfore.2015.12.011",
+        "data_mirror": "https://github.com/jeffalstott/technologytimeseries",
+        "series": "electronic_computation_mips_per_$",
+        "coverage": "1943-2004",
+        "price_base_year_assumed": 2005
+      },
+      {
+        "name": "Epoch AI machine learning hardware database",
+        "data_mirror": "https://github.com/epoch-research/training-cost-trends (data/Chip dataset-Grid view.csv)",
+        "columns_used": [
+          "Release date",
+          "Release price (USD)",
+          "FP32 (single precision) performance (FLOP/s)"
+        ],
+        "coverage": "2000-2023"
+      },
+      {
+        "name": "US BLS Consumer Price Index for All Urban Consumers (CUUR0000SA0)",
+        "data_mirror": "https://github.com/datasets/cpi-us",
+        "coverage": "1913-2026 monthly"
+      }
+    ],
+    "auditable_assumptions": [
+      "Magee MIPS/$ rows are treated as constant 2005 USD. The paper does not state a base year; 2005 is inferred from the Cray-1 row (5.53e-6 MIPS/$ \u00d7 $28M-in-2005-USD \u2248 155 MIPS, matching documented Cray-1 peak of 160 MFLOPS).",
+      "1 MIPS is treated as 1e6 ops/sec, mapping cleanly to the FP32 FLOPS metric used in the modern era. Vector/SIMD parallelism is counted as the hardware reports it.",
+      "No rows are dropped from any primary source. Two Magee rows ([2001, 2004]) are 200-400x above neighbours and ~100x above Epoch's best for the same year; they carry a `caveat` field in the data but remain in the envelope. They likely encode a parallel/vector aggregate logged as MIPS/$ rather than a single-chip rate. Filtering them out would have been asymmetric (no equivalent filter on rows that disagree with the trend in the opposite direction), so we kept them and disclosed.",
+      "Modern FP32 FLOPS is peak (vendor published), not sustained. Sustained throughput on real workloads is typically 30-70% of peak; this is a methodology choice consistent with OWID's GPU price-performance chart and with Kurzweil.",
+      "Release price = manufacturer launch list price in nominal USD. Used hardware, street prices, and post-launch discounts are out of scope.",
+      "Historical anchors are hand-added rows for well-documented machines that are not in the public CSVs (currently Zuse Z1, Zuse Z3, Cray-1). Each carries an explicit primary citation. Set HISTORICAL_ANCHORS=[] in the build script for a pure-CSV pipeline.",
+      "Per-year value = max of available observations that year, across all sources. Envelope = cumulative max across years (Kurzweil's 'best achieved' rule). Flat segments are real (no cheaper-per-op hardware shipped that year).",
+      "Deflation target year is the most recent complete CPI calendar year (2024). Re-running in a later year rolls forward automatically; for comparability with a published chart in 2023 USD, set target_year=2023."
+    ],
+    "rows": 71,
+    "first_year": 1939,
+    "last_year": 2023,
+    "first_value": 6.821229710366663e-06,
+    "last_value": 57358936396.65053
+  },
+  "data": [
+    {
+      "year": 1939,
+      "ops_per_sec_per_constant_usd": 6.821229710366663e-06,
+      "envelope_ops_per_sec_per_constant_usd": 6.821229710366663e-06,
+      "is_new_frontier": true,
+      "hardware": "Zuse Z1",
+      "source": "Historical anchor",
+      "fp32_flops": 1.0,
+      "price_nominal_usd": 6500,
+      "price_target_usd": 146601.13
+    },
+    {
+      "year": 1941,
+      "ops_per_sec_per_constant_usd": 1.4443514557481004e-05,
+      "envelope_ops_per_sec_per_constant_usd": 1.4443514557481004e-05,
+      "is_new_frontier": true,
+      "hardware": "Zuse Z3",
+      "source": "Historical anchor",
+      "fp32_flops": 2.0,
+      "price_nominal_usd": 6500,
+      "price_target_usd": 138470.45
+    },
+    {
+      "year": 1943,
+      "ops_per_sec_per_constant_usd": 0.00015190584299834287,
+      "envelope_ops_per_sec_per_constant_usd": 0.00015190584299834287,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1946,
+      "ops_per_sec_per_constant_usd": 0.0003847451269384259,
+      "envelope_ops_per_sec_per_constant_usd": 0.0003847451269384259,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1949,
+      "ops_per_sec_per_constant_usd": 0.0023781980338265156,
+      "envelope_ops_per_sec_per_constant_usd": 0.0023781980338265156,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1950,
+      "ops_per_sec_per_constant_usd": 0.000490581165093009,
+      "envelope_ops_per_sec_per_constant_usd": 0.0023781980338265156,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1951,
+      "ops_per_sec_per_constant_usd": 0.0006225649303210774,
+      "envelope_ops_per_sec_per_constant_usd": 0.0023781980338265156,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1952,
+      "ops_per_sec_per_constant_usd": 0.0018116639472343355,
+      "envelope_ops_per_sec_per_constant_usd": 0.0023781980338265156,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1953,
+      "ops_per_sec_per_constant_usd": 0.0005030324636994306,
+      "envelope_ops_per_sec_per_constant_usd": 0.0023781980338265156,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1954,
+      "ops_per_sec_per_constant_usd": 0.0003573522700042984,
+      "envelope_ops_per_sec_per_constant_usd": 0.0023781980338265156,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1955,
+      "ops_per_sec_per_constant_usd": 0.037104869847136214,
+      "envelope_ops_per_sec_per_constant_usd": 0.037104869847136214,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1956,
+      "ops_per_sec_per_constant_usd": 0.0015501866764994828,
+      "envelope_ops_per_sec_per_constant_usd": 0.037104869847136214,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1959,
+      "ops_per_sec_per_constant_usd": 0.012887094057646303,
+      "envelope_ops_per_sec_per_constant_usd": 0.037104869847136214,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1960,
+      "ops_per_sec_per_constant_usd": 0.09898782392105131,
+      "envelope_ops_per_sec_per_constant_usd": 0.09898782392105131,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1961,
+      "ops_per_sec_per_constant_usd": 0.033992045195530826,
+      "envelope_ops_per_sec_per_constant_usd": 0.09898782392105131,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1962,
+      "ops_per_sec_per_constant_usd": 0.012202272634293116,
+      "envelope_ops_per_sec_per_constant_usd": 0.09898782392105131,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1963,
+      "ops_per_sec_per_constant_usd": 0.014007710932224242,
+      "envelope_ops_per_sec_per_constant_usd": 0.09898782392105131,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1964,
+      "ops_per_sec_per_constant_usd": 0.22101055026398247,
+      "envelope_ops_per_sec_per_constant_usd": 0.22101055026398247,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1965,
+      "ops_per_sec_per_constant_usd": 0.385990256799068,
+      "envelope_ops_per_sec_per_constant_usd": 0.385990256799068,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1966,
+      "ops_per_sec_per_constant_usd": 0.06723701247467635,
+      "envelope_ops_per_sec_per_constant_usd": 0.385990256799068,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1967,
+      "ops_per_sec_per_constant_usd": 0.056342126194057505,
+      "envelope_ops_per_sec_per_constant_usd": 0.385990256799068,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1968,
+      "ops_per_sec_per_constant_usd": 0.18614691416600218,
+      "envelope_ops_per_sec_per_constant_usd": 0.385990256799068,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1969,
+      "ops_per_sec_per_constant_usd": 2.309715891491197,
+      "envelope_ops_per_sec_per_constant_usd": 2.309715891491197,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1970,
+      "ops_per_sec_per_constant_usd": 0.05098806779329624,
+      "envelope_ops_per_sec_per_constant_usd": 2.309715891491197,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1971,
+      "ops_per_sec_per_constant_usd": 0.1730730506292595,
+      "envelope_ops_per_sec_per_constant_usd": 2.309715891491197,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1972,
+      "ops_per_sec_per_constant_usd": 1.0770373294554638,
+      "envelope_ops_per_sec_per_constant_usd": 2.309715891491197,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1973,
+      "ops_per_sec_per_constant_usd": 7.71980513598136,
+      "envelope_ops_per_sec_per_constant_usd": 7.71980513598136,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1974,
+      "ops_per_sec_per_constant_usd": 3.9657386061452633,
+      "envelope_ops_per_sec_per_constant_usd": 7.71980513598136,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1975,
+      "ops_per_sec_per_constant_usd": 2.035787322149923,
+      "envelope_ops_per_sec_per_constant_usd": 7.71980513598136,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1976,
+      "ops_per_sec_per_constant_usd": 3.4427840646755583,
+      "envelope_ops_per_sec_per_constant_usd": 7.71980513598136,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1977,
+      "ops_per_sec_per_constant_usd": 9.774269406040915,
+      "envelope_ops_per_sec_per_constant_usd": 9.774269406040915,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1978,
+      "ops_per_sec_per_constant_usd": 3.915933411719577,
+      "envelope_ops_per_sec_per_constant_usd": 9.774269406040915,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1979,
+      "ops_per_sec_per_constant_usd": 1.9797564784210262,
+      "envelope_ops_per_sec_per_constant_usd": 9.774269406040915,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1980,
+      "ops_per_sec_per_constant_usd": 10.272321350297776,
+      "envelope_ops_per_sec_per_constant_usd": 10.272321350297776,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1981,
+      "ops_per_sec_per_constant_usd": 48.37329508594772,
+      "envelope_ops_per_sec_per_constant_usd": 48.37329508594772,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1982,
+      "ops_per_sec_per_constant_usd": 143.18993397384781,
+      "envelope_ops_per_sec_per_constant_usd": 143.18993397384781,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1983,
+      "ops_per_sec_per_constant_usd": 74.70779163852929,
+      "envelope_ops_per_sec_per_constant_usd": 143.18993397384781,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1984,
+      "ops_per_sec_per_constant_usd": 80.31087601141898,
+      "envelope_ops_per_sec_per_constant_usd": 143.18993397384781,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1985,
+      "ops_per_sec_per_constant_usd": 77.1980513598136,
+      "envelope_ops_per_sec_per_constant_usd": 143.18993397384781,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1986,
+      "ops_per_sec_per_constant_usd": 433.92775643379093,
+      "envelope_ops_per_sec_per_constant_usd": 433.92775643379093,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1987,
+      "ops_per_sec_per_constant_usd": 348.01379604948227,
+      "envelope_ops_per_sec_per_constant_usd": 433.92775643379093,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1989,
+      "ops_per_sec_per_constant_usd": 228.48132942783542,
+      "envelope_ops_per_sec_per_constant_usd": 433.92775643379093,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1990,
+      "ops_per_sec_per_constant_usd": 1761.8587528086491,
+      "envelope_ops_per_sec_per_constant_usd": 1761.8587528086491,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1991,
+      "ops_per_sec_per_constant_usd": 2004.6590756338692,
+      "envelope_ops_per_sec_per_constant_usd": 2004.6590756338692,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1994,
+      "ops_per_sec_per_constant_usd": 7470.779163852929,
+      "envelope_ops_per_sec_per_constant_usd": 7470.779163852929,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1996,
+      "ops_per_sec_per_constant_usd": 48746.83404414036,
+      "envelope_ops_per_sec_per_constant_usd": 48746.83404414036,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1998,
+      "ops_per_sec_per_constant_usd": 155641.23258026934,
+      "envelope_ops_per_sec_per_constant_usd": 155641.23258026934,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 1999,
+      "ops_per_sec_per_constant_usd": 209181.816587882,
+      "envelope_ops_per_sec_per_constant_usd": 209181.816587882,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 2000,
+      "ops_per_sec_per_constant_usd": 2669673.6368066594,
+      "envelope_ops_per_sec_per_constant_usd": 2669673.6368066594,
+      "is_new_frontier": true,
+      "hardware": "NVIDIA NVIDIA GeForce 2 GTS Pro",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 1600000000.0,
+      "price_nominal_usd": 329.0,
+      "price_target_usd": 599.32
+    },
+    {
+      "year": 2001,
+      "ops_per_sec_per_constant_usd": 102100648.57265669,
+      "envelope_ops_per_sec_per_constant_usd": 102100648.57265669,
+      "is_new_frontier": true,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)",
+      "caveat": "164 MIPS/$, 200-400x above Magee neighbours and ~100x above the Epoch best for 2001. Likely a vector/multicore aggregate logged as MIPS/$ rather than a single-chip rate; kept in the dataset so the reader can judge."
+    },
+    {
+      "year": 2002,
+      "ops_per_sec_per_constant_usd": 371671.2634016832,
+      "envelope_ops_per_sec_per_constant_usd": 102100648.57265669,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)"
+    },
+    {
+      "year": 2003,
+      "ops_per_sec_per_constant_usd": 11198269.817185687,
+      "envelope_ops_per_sec_per_constant_usd": 102100648.57265669,
+      "is_new_frontier": false,
+      "hardware": "NVIDIA NVIDIA GeForce FX 5700 Ultra",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 3800000000.0,
+      "price_nominal_usd": 199.0,
+      "price_target_usd": 339.34
+    },
+    {
+      "year": 2004,
+      "ops_per_sec_per_constant_usd": 73462661.77788714,
+      "envelope_ops_per_sec_per_constant_usd": 102100648.57265669,
+      "is_new_frontier": false,
+      "hardware": "(best of year from PCDB)",
+      "source": "Magee 2016 (PCDB)",
+      "caveat": "118 MIPS/$, similar anomaly to 2001. Same caveat applies."
+    },
+    {
+      "year": 2006,
+      "ops_per_sec_per_constant_usd": 370783524.0712806,
+      "envelope_ops_per_sec_per_constant_usd": 370783524.0712806,
+      "is_new_frontier": true,
+      "hardware": "NVIDIA NVIDIA GeForce 8800 GTX",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 345600000000.0,
+      "price_nominal_usd": 599.0,
+      "price_target_usd": 932.08
+    },
+    {
+      "year": 2007,
+      "ops_per_sec_per_constant_usd": 1578600315.2841508,
+      "envelope_ops_per_sec_per_constant_usd": 1578600315.2841508,
+      "is_new_frontier": true,
+      "hardware": "Radeon HD 3850",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 427500000000.0,
+      "price_nominal_usd": 179.0,
+      "price_target_usd": 270.81
+    },
+    {
+      "year": 2008,
+      "ops_per_sec_per_constant_usd": 4170269864.9062366,
+      "envelope_ops_per_sec_per_constant_usd": 4170269864.9062366,
+      "is_new_frontier": true,
+      "hardware": "Radeon HD 4670",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 480000000000.0,
+      "price_nominal_usd": 79.0,
+      "price_target_usd": 115.1
+    },
+    {
+      "year": 2009,
+      "ops_per_sec_per_constant_usd": 6023485641.512811,
+      "envelope_ops_per_sec_per_constant_usd": 6023485641.512811,
+      "is_new_frontier": true,
+      "hardware": "Radeon HD 4770",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 960000000000.0,
+      "price_nominal_usd": 109.0,
+      "price_target_usd": 159.38
+    },
+    {
+      "year": 2010,
+      "ops_per_sec_per_constant_usd": 6046853041.932031,
+      "envelope_ops_per_sec_per_constant_usd": 6046853041.932031,
+      "is_new_frontier": true,
+      "hardware": "AMD AMD Radeon HD 6950 (1 GB)",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 2253000000000.0,
+      "price_nominal_usd": 259.0,
+      "price_target_usd": 372.59
+    },
+    {
+      "year": 2011,
+      "ops_per_sec_per_constant_usd": 7648825384.107641,
+      "envelope_ops_per_sec_per_constant_usd": 7648825384.107641,
+      "is_new_frontier": true,
+      "hardware": "AMD AMD Radeon HD 6930",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 1920000000000.0,
+      "price_nominal_usd": 180.0,
+      "price_target_usd": 251.02
+    },
+    {
+      "year": 2012,
+      "ops_per_sec_per_constant_usd": 7703010639.760552,
+      "envelope_ops_per_sec_per_constant_usd": 7703010639.760552,
+      "is_new_frontier": true,
+      "hardware": "Radeon HD 7870 XT",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 2841600000000.0,
+      "price_nominal_usd": 270.0,
+      "price_target_usd": 368.89
+    },
+    {
+      "year": 2013,
+      "ops_per_sec_per_constant_usd": 10530492550.723684,
+      "envelope_ops_per_sec_per_constant_usd": 10530492550.723684,
+      "is_new_frontier": true,
+      "hardware": "AMD AMD Radeon R7 260X",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 1971000000000.0,
+      "price_nominal_usd": 139.0,
+      "price_target_usd": 187.17
+    },
+    {
+      "year": 2014,
+      "ops_per_sec_per_constant_usd": 11438863983.424276,
+      "envelope_ops_per_sec_per_constant_usd": 11438863983.424276,
+      "is_new_frontier": true,
+      "hardware": "NVIDIA NVIDIA GeForce GT 720 GK208",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 742700000000.0,
+      "price_nominal_usd": 49.0,
+      "price_target_usd": 64.93
+    },
+    {
+      "year": 2015,
+      "ops_per_sec_per_constant_usd": 13841670538.380045,
+      "envelope_ops_per_sec_per_constant_usd": 13841670538.380045,
+      "is_new_frontier": true,
+      "hardware": "AMD AMD Radeon R7 370",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 1996800000000.0,
+      "price_nominal_usd": 109.0,
+      "price_target_usd": 144.26
+    },
+    {
+      "year": 2016,
+      "ops_per_sec_per_constant_usd": 22430476491.326725,
+      "envelope_ops_per_sec_per_constant_usd": 22430476491.326725,
+      "is_new_frontier": true,
+      "hardware": "AMD AMD Radeon RX 480",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 5834000000000.0,
+      "price_nominal_usd": 199.0,
+      "price_target_usd": 260.09
+    },
+    {
+      "year": 2017,
+      "ops_per_sec_per_constant_usd": 24247269316.88995,
+      "envelope_ops_per_sec_per_constant_usd": 24247269316.88995,
+      "is_new_frontier": true,
+      "hardware": "AMD AMD Radeon RX 580",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 6175000000000.0,
+      "price_nominal_usd": 199.0,
+      "price_target_usd": 254.67
+    },
+    {
+      "year": 2018,
+      "ops_per_sec_per_constant_usd": 20425573623.803593,
+      "envelope_ops_per_sec_per_constant_usd": 24247269316.88995,
+      "is_new_frontier": false,
+      "hardware": "AMD AMD Radeon RX 590",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 7119000000000.0,
+      "price_nominal_usd": 279.0,
+      "price_target_usd": 348.53
+    },
+    {
+      "year": 2019,
+      "ops_per_sec_per_constant_usd": 15670448633.467495,
+      "envelope_ops_per_sec_per_constant_usd": 24247269316.88995,
+      "is_new_frontier": false,
+      "hardware": "AMD AMD Radeon VII",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 13440000000000.0,
+      "price_nominal_usd": 699.0,
+      "price_target_usd": 857.67
+    },
+    {
+      "year": 2020,
+      "ops_per_sec_per_constant_usd": 35138693542.07049,
+      "envelope_ops_per_sec_per_constant_usd": 35138693542.07049,
+      "is_new_frontier": true,
+      "hardware": "NVIDIA NVIDIA GeForce RTX 3080",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 29770000000000.0,
+      "price_nominal_usd": 699.0,
+      "price_target_usd": 847.21
+    },
+    {
+      "year": 2021,
+      "ops_per_sec_per_constant_usd": 33449935270.92751,
+      "envelope_ops_per_sec_per_constant_usd": 35138693542.07049,
+      "is_new_frontier": false,
+      "hardware": "NVIDIA NVIDIA GeForce RTX 3060",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 12740000000000.0,
+      "price_nominal_usd": 329.0,
+      "price_target_usd": 380.87
+    },
+    {
+      "year": 2022,
+      "ops_per_sec_per_constant_usd": 57358936396.65053,
+      "envelope_ops_per_sec_per_constant_usd": 57358936396.65053,
+      "is_new_frontier": true,
+      "hardware": "AMD AMD Radeon RX 7900 XTX",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 61420000000000.0,
+      "price_nominal_usd": 999.0,
+      "price_target_usd": 1070.8
+    },
+    {
+      "year": 2023,
+      "ops_per_sec_per_constant_usd": 45918353852.20337,
+      "envelope_ops_per_sec_per_constant_usd": 57358936396.65053,
+      "is_new_frontier": false,
+      "hardware": "Moore Threads MTT S30",
+      "source": "Epoch AI chip database",
+      "fp32_flops": 2600000000000.0,
+      "price_nominal_usd": 55.0,
+      "price_target_usd": 56.62
+    }
+  ]
+}
