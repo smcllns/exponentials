@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Price-Performance of Computation, 1939–2023</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg:        #ffffff;
+      --panel:     #ffffff;
+      --ink:       #1a1a1a;
+      --ink-soft:  #555;
+      --ink-faint: #999;
+      --grid:      #ececec;
+      --grid-soft: #f5f5f5;
+      --line:      #111;
+      --magee:     #1f77b4;
+      --epoch:     #d62728;
+      --anchor:    #2ca02c;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 32px 80px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 6px;
+    }
+    .sub {
+      font-size: 15px;
+      color: var(--ink-soft);
+      margin: 0 0 28px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 600px;
+    }
+    .legend {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 20px 0 0;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 8px; }
+    .swatch {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 2px;
+    }
+    .swatch.magee  { background: var(--magee); transform: rotate(45deg); }
+    .swatch.epoch  { background: var(--epoch); border-radius: 50%; }
+    .swatch.anchor { background: var(--anchor); }
+    .swatch.line   { background: var(--line); height: 2px; border-radius: 0; width: 18px; }
+    .meta {
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--grid);
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+    .meta a { color: var(--ink); }
+    .meta h3 {
+      font-size: 14px;
+      color: var(--ink);
+      margin: 18px 0 6px;
+      font-weight: 600;
+    }
+    .meta ul { margin: 0 0 8px; padding-left: 20px; }
+    .meta li { margin: 2px 0; }
+    code {
+      font-size: 12px;
+      background: #f5f5f5;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 id="title">Price-performance of computation</h1>
+    <p class="sub" id="subtitle">Best achieved arithmetic throughput per constant US dollar. Log scale.</p>
+
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch line"></span>Best-achieved envelope (cumulative max)</span>
+      <span class="legend-item"><span class="swatch magee"></span>Magee 2016 / PCDB (MIPS/$, 1943–2003)</span>
+      <span class="legend-item"><span class="swatch epoch"></span>Epoch AI chip database (FP32 FLOPS, 2000–2023)</span>
+      <span class="legend-item"><span class="swatch anchor"></span>Historical anchor (cited)</span>
+    </div>
+
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <script>
+    const COLORS = {
+      "Magee 2016 (PCDB)":     getComputedStyle(document.documentElement).getPropertyValue('--magee').trim(),
+      "Epoch AI chip database":getComputedStyle(document.documentElement).getPropertyValue('--epoch').trim(),
+      "Historical anchor":     getComputedStyle(document.documentElement).getPropertyValue('--anchor').trim(),
+    };
+    const SHAPES = {
+      "Magee 2016 (PCDB)":      'rectRot',
+      "Epoch AI chip database": 'circle',
+      "Historical anchor":      'triangle',
+    };
+
+    async function load() {
+      const res = await fetch('data/price-performance.json');
+      const json = await res.json();
+      const rows = json.data;
+      const meta = json.metadata;
+      const baseYear = meta.deflation_target_year;
+
+      document.getElementById('title').textContent =
+        `Price-performance of computation, ${meta.first_year}–${meta.last_year}`;
+      document.getElementById('subtitle').textContent =
+        `Best achieved arithmetic throughput per constant ${baseYear} US dollar. Log scale.`;
+
+      // Group rows by source so each gets its own scatter dataset.
+      const bySource = {};
+      for (const r of rows) {
+        (bySource[r.source] ||= []).push({
+          x: r.year, y: r.ops_per_sec_per_constant_usd,
+          hardware: r.hardware, source: r.source, caveat: r.caveat,
+        });
+      }
+
+      // Envelope: cumulative max as a step-line.
+      const envelope = rows.map(r => ({
+        x: r.year, y: r.envelope_ops_per_sec_per_constant_usd,
+      }));
+
+      const datasets = [
+        {
+          label: 'Best-achieved envelope',
+          type: 'line',
+          data: envelope,
+          borderColor: getComputedStyle(document.documentElement).getPropertyValue('--line'),
+          borderWidth: 1.5,
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          tension: 0,
+          stepped: 'before',
+          order: 10,
+        },
+      ];
+      for (const [src, pts] of Object.entries(bySource)) {
+        datasets.push({
+          label: src,
+          type: 'scatter',
+          data: pts,
+          backgroundColor: COLORS[src] || '#888',
+          borderColor: COLORS[src] || '#888',
+          pointStyle: SHAPES[src] || 'circle',
+          pointRadius: src === "Historical anchor" ? 6 : 4.5,
+          pointHoverRadius: 7,
+          borderWidth: 1,
+          order: src === "Historical anchor" ? 1 : 2,
+        });
+      }
+
+      const ctx = document.getElementById('chart').getContext('2d');
+      new Chart(ctx, {
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          parsing: false,
+          interaction: { mode: 'nearest', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1a1a1a',
+              titleFont: { weight: 600 },
+              padding: 10,
+              callbacks: {
+                title: (items) => {
+                  const r = items[0].raw;
+                  return r.hardware ? `${r.hardware} · ${r.x}` : `${r.x}`;
+                },
+                label: (item) => {
+                  const v = item.raw.y;
+                  const exp = Math.log10(v);
+                  return `${v.toExponential(2)} ops/sec/${baseYear}$  (10^${exp.toFixed(1)})`;
+                },
+                afterLabel: (item) => {
+                  const out = [];
+                  if (item.raw.source) out.push(`Source: ${item.raw.source}`);
+                  if (item.raw.caveat) out.push(`⚠ ${item.raw.caveat}`);
+                  return out;
+                },
+              }
+            },
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              min: 1935, max: 2025,
+              ticks: {
+                stepSize: 10,
+                color: '#555',
+                font: { size: 12 },
+              },
+              grid: { color: '#f0f0f0' },
+              border: { color: '#bbb' },
+              title: {
+                display: true, text: 'Year',
+                color: '#333',
+                font: { size: 13, weight: 600 },
+                padding: { top: 8 },
+              }
+            },
+            y: {
+              type: 'logarithmic',
+              min: 1e-6, max: 1e12,
+              ticks: {
+                color: '#555',
+                font: { size: 11 },
+                callback: (v) => {
+                  const e = Math.log10(v);
+                  if (Math.abs(e - Math.round(e)) > 1e-6) return '';
+                  const sup = String(Math.round(e))
+                    .replace('-', '⁻')
+                    .replace(/[0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c)]);
+                  return `10${sup}`;
+                }
+              },
+              grid: {
+                color: (ctx) => {
+                  const e = Math.log10(ctx.tick.value);
+                  return Math.abs(e - Math.round(e)) < 1e-6 ? '#e8e8e8' : '#f7f7f7';
+                },
+              },
+              border: { color: '#bbb' },
+              title: {
+                display: true,
+                text: `Computations per second  /  constant ${baseYear} USD`,
+                color: '#333',
+                font: { size: 13, weight: 600 },
+                padding: { bottom: 8 },
+              }
+            }
+          }
+        }
+      });
+
+      // Methodology block under the chart
+      const sourcesHtml = meta.primary_sources.map(s => `
+        <li><strong>${s.name}</strong> — ${s.coverage}. Mirror: <a href="${s.data_mirror}" target="_blank" rel="noreferrer">${s.data_mirror}</a></li>
+      `).join('');
+      const assumptionsHtml = meta.auditable_assumptions.map(a => `<li>${a}</li>`).join('');
+      document.getElementById('meta').innerHTML = `
+        <h3>Method</h3>
+        <ul>
+          <li>Y axis: ${meta.y_axis}</li>
+          <li>Modern metric: ${meta.modern_metric}. Historical metric: ${meta.historical_metric}.</li>
+          <li>Inflation: ${meta.deflator}.</li>
+          <li>Envelope rule: ${meta.envelope_rule}.</li>
+        </ul>
+        <h3>Primary sources</h3>
+        <ul>${sourcesHtml}</ul>
+        <h3>Auditable assumptions</h3>
+        <ul>${assumptionsHtml}</ul>
+        <p>Raw inputs are committed under <code>data/sources/</code>; the build pipeline is <code>scripts/build_dataset.py</code>; the output dataset is <a href="data/price-performance.json"><code>data/price-performance.json</code></a>.</p>
+      `;
+    }
+    load();
+  </script>
+</body>
+</html>
